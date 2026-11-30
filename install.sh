@@ -27,8 +27,8 @@ fi
 api_url="https://api.github.com/repos/JulianDeclercq/Modlunky2SteamDeck/releases/latest"
 echo "Fetching latest release data from $api_url"
 
-# Use curl to fetch the latest release data and jq to parse the JSON for the browser_download_url
-download_url=$(curl -s $api_url | jq -r '.assets[0].browser_download_url')
+# Pick the asset by name, because the order of a release's assets is not stable
+download_url=$(curl -fsSL "$api_url" | jq -r '.assets[] | select(.name == "Modlunky2SteamDeck") | .browser_download_url')
 
 if [ -z "$download_url" ]; then
     echo "Download URL could not be found."
@@ -36,11 +36,13 @@ if [ -z "$download_url" ]; then
 fi
 
 # Download the release
+installer_dir=$(mktemp -d)
+trap 'rm -rf "$installer_dir"' EXIT
 echo "Downloading latest release from $download_url"
-curl -LO $download_url
+curl -fL -o "$installer_dir/Modlunky2SteamDeck" "$download_url" || exit 1
 
 echo "Download of Modlunky2SteamDeck completed, running now."
 
 # Execute the release
-chmod +x Modlunky2SteamDeck
-./Modlunky2SteamDeck
+chmod +x "$installer_dir/Modlunky2SteamDeck"
+"$installer_dir/Modlunky2SteamDeck"

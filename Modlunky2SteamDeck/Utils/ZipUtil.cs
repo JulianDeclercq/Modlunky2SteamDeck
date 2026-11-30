@@ -5,16 +5,18 @@ namespace Modlunky2SteamDeck.Utils;
 
 public static class ZipUtil
 {
-    public static void UnzipEmbeddedResourceInto(string embeddedResource, string targetPath)
+    // Grid images are named after the app id of the shortcut they belong to
+    public static void UnzipGridImages(string embeddedResource, string targetPath, string oldAppId, string newAppId)
     {
         var assembly = Assembly.GetExecutingAssembly();
-        using var stream = assembly.GetManifestResourceStream(embeddedResource);
-        if (stream == null)
-            throw new Exception($"Failed to read embedded resource: {embeddedResource}");
+        using var stream = assembly.GetManifestResourceStream(embeddedResource)
+                           ?? throw new Exception($"Failed to read embedded resource: {embeddedResource}");
 
-        var archive = new ZipArchive(stream);
-        archive.ExtractToDirectory(targetPath, true);
+        Directory.CreateDirectory(targetPath);
+        using var archive = new ZipArchive(stream);
+        foreach (var entry in archive.Entries)
+            entry.ExtractToFile(Path.Combine(targetPath, entry.Name.Replace(oldAppId, newAppId)), true);
 
-        Console.WriteLine($"Successfully unzipped {embeddedResource} into {targetPath}.");
+        Console.WriteLine($"Added grid images to {targetPath}");
     }
 }

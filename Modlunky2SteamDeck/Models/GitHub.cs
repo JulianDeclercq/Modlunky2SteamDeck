@@ -4,12 +4,14 @@ namespace Modlunky2SteamDeck.Models;
 
 public class ReleaseResponse
 {
-    public List<Asset> assets { get; set; }
+    public List<Asset> assets { get; set; } = [];
 }
 
 public class Asset
 {
-    public string browser_download_url { get; set; }
+    public string name { get; set; } = "";
+    public string browser_download_url { get; set; } = "";
+    public long size { get; set; }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true)]
